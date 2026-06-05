@@ -2,16 +2,13 @@ const mongoose = require("mongoose")
 
 
 
-function connectToDB() {
+async function connectToDB() {
+    if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI environment variable is required")
+    }
 
-    mongoose.connect(process.env.MONGO_URI)
-        .then(() => {
-            console.log("server is connected to DB")
-        })
-        .catch(err => {
-            console.log("Error connecting to DB")
-            process.exit(1)
-        })
+    await mongoose.connect(process.env.MONGO_URI)
+    console.log("server is connected to DB")
 
 }
 

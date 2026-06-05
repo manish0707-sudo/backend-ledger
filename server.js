@@ -1,10 +1,30 @@
-require("dotenv").config()
+require("dotenv").config({ quiet: true })
 
-const app = require("./src/app")
-const connectToDB = require("./src/config/db")
+const PORT = process.env.PORT || 3000
 
-connectToDB()
+function validateEnv() {
+    const requiredVariables = [ "MONGO_URI", "JWT_SECRET" ]
+    const missingVariables = requiredVariables.filter((key) => !process.env[ key ])
 
-app.listen(3000, () => {
-    console.log("Server is running on port 3000")
+    if (missingVariables.length > 0) {
+        throw new Error(`Missing required environment variables: ${missingVariables.join(", ")}`)
+    }
+}
+
+async function startServer() {
+    validateEnv()
+
+    const app = require("./src/app")
+    const connectToDB = require("./src/config/db")
+
+    await connectToDB()
+
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`)
+    })
+}
+
+startServer().catch((error) => {
+    console.error("Failed to start server:", error.message)
+    process.exit(1)
 })

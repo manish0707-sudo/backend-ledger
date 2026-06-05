@@ -3,6 +3,17 @@ const jwt = require("jsonwebtoken")
 const emailService = require("../services/email.service")
 const tokenBlackListModel = require("../models/blackList.model")
 
+const authCookieOptions = {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production"
+}
+
+const tokenCookieOptions = {
+    ...authCookieOptions,
+    maxAge: 3 * 24 * 60 * 60 * 1000
+}
+
 /**
 * - user register controller
 * - POST /api/auth/register
@@ -27,7 +38,7 @@ async function userRegisterController(req, res) {
 
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "3d" })
 
-    res.cookie("token", token)
+    res.cookie("token", token, tokenCookieOptions)
 
     res.status(201).json({
         user: {
@@ -67,7 +78,7 @@ async function userLoginController(req, res) {
 
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "3d" })
 
-    res.cookie("token", token)
+    res.cookie("token", token, tokenCookieOptions)
 
     res.status(200).json({
         user: {
@@ -100,7 +111,7 @@ async function userLogoutController(req, res) {
         token: token
     })
 
-    res.clearCookie("token")
+    res.clearCookie("token", authCookieOptions)
 
     res.status(200).json({
         message: "User logged out successfully"

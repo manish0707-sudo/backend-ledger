@@ -28,4 +28,18 @@ app.use("/api/auth", authRouter)
 app.use("/api/accounts", accountRouter)
 app.use("/api/transactions", transactionRoutes)
 
+app.use((req, res) => {
+    res.status(404).json({
+        message: "Route not found"
+    })
+})
+
+app.use((err, req, res, next) => {
+    console.error(err)
+
+    res.status(500).json({
+        message: "Internal server error"
+    })
+})
+
 module.exports = app
